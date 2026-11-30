@@ -3,33 +3,33 @@ from model.structured_output_schema import structured_requirement_llm
 
 
 def analyze_requirements(state: TestState):
-  print("Analyzing Requirements")
+    print("Analyzing Requirements")
 
-  requirement = state["requirement"]
-  prompt = f"""
-  You are a Senior Software Qa Enginner
-  Analyze The following software requirements
-  your responsibility is to understand the requirementa
-  before generating test scnearios or test cases
+    requirement = state["requirement"]
+    prompt = f"""
+You are a Senior Software QA Engineer.
+Analyze the following software requirement before generating test scenarios or test cases.
 
-  Extract:
+Extract:
+1. Main feature
+2. The actor or user
+3. Preconditions
+4. Inputs
+5. Business rules
+6. Expected behaviour
+7. Testable conditions
 
-  1.Main feature
-  2.The actor or user
-  3.Preconditions
-  4.Inputs
-  5.Buisness rules
-  6.Expected behaviour
-  7.Testable condition
+Do not generate detailed test cases. Keep the output concise.
 
-  Do Not Generate detailed test cases
-  Use Less Tokens As You can in output donot waste tokens!
-  Requirements:
+Requirements:
+{requirement}
+"""
 
-  {requirement}
-  """
-
-  result = structured_requirement_llm.invoke(prompt)
-  return {
-      "requirement_analysis": result
-  }
+    for attempt in range(3):
+        try:
+            result = structured_requirement_llm.invoke(prompt)
+            if result is not None:
+                return {"requirement_analysis": result}
+        except Exception as e:
+            if attempt == 2:
+                raise e

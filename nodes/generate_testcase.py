@@ -1,26 +1,35 @@
 from state.graph_state import TestState
 from model.structured_output_schema import structured_test_case_llm
 
+
 def generate_test_case(state: TestState):
     print("Generating Test Cases")
 
-    scenarios = state["scenarios"]
+    scenarios = state.get("scenarios") or []
+    all_test_cases = []
 
-    # Pass all scenarios to the prompt at once
-    prompt = f"""
-    You are a Senior Software QA Engineer.
-    Generate comprehensive test cases for ALL of the following scenarios:
+    for scenario in scenarios:
+        prompt = f"""
+You are a Senior Software QA Engineer.
+Generate detailed manual test cases for the following test scenario:
 
-    {scenarios}
+Scenario ID: {scenario.scenario_id}
+Title: {scenario.title}
+Test Type: {scenario.test_type}
+Category: {scenario.category}
+Priority: {scenario.priority}
+Description: {scenario.description}
 
-    Return a single combined list of test cases covering every scenario.
-    Point To Be noted Think Before Replying
-    """
+Ensure every generated test case uses scenario_id "{scenario.scenario_id}".
+"""
+        for attempt in range(3):
+            try:
+                response = structured_test_case_llm.invoke(prompt)
+                if response and getattr(response, "test_cases", None):
+                    all_test_cases.extend(response.test_cases)
+                    break
+            except Exception as e:
+                if attempt == 2:
+                    raise e
 
-    response = structured_test_case_llm.invoke(prompt)
-
-    # Assuming structured_test_case_llm is configured with TestCaseList,
-    # you return its internal list of test cases to match your state definition.
-    return {
-        "test_case": response.test_cases if hasattr(response, "test_cases") else response
-    }
+    return {"test_case": all_test_cases}
