@@ -1,4 +1,4 @@
-from typing import TypedDict, List, Dict, Any, Optional, Annotated
+from typing import TypedDict, List, Dict, Any, Optional, Annotated, Literal
 from pydantic import BaseModel, Field
 
 class RequirementAnalaysis(BaseModel):
@@ -28,4 +28,7 @@ class TestScenario(BaseModel):
   test_type: str = Field(description="Category of Scenario Such as Frontend, Backend, API, Database, Security, Performance")
   category: str = Field(description="Category such as Positive, Negative, Validation, Boundary, Edge Case, Security, or Usability")
   description: str = Field(description="Description of the Scenario what needs to be tested")
-  priority: str = Field(description="Priority Of Scenario: High, Medium, or Low")
+  priority: Literal["High", "Medium", "Low"] = Field(
+    default="Medium",
+    description="Priority Of Scenario: High, Medium, or Low",
+  )

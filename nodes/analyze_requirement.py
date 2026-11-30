@@ -22,7 +22,7 @@ def analyze_requirements(state: TestState):
   6.Expected behaviour
   7.Testable condition
 
-  Do Not Gernarate detailed test cases
+  Do Not Generate detailed test cases
   Use Less Tokens As You can in output donot waste tokens!
   Requirements:
 
