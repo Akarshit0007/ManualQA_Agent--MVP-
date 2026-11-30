@@ -1,7 +1,7 @@
 from typing import TypedDict, List ,Optional
-from output_schema import RequirementAnalaysis
-from output_schema import TestScenario
-from output_schema import TestCase
+from state.output_schema import RequirementAnalaysis
+from state.output_schema import TestScenario
+from state.output_schema import TestCase
 
 class TestState(TypedDict):
   requirement:str
